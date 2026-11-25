@@ -1,11 +1,11 @@
 # TUIO Processing Client and Demo Sketches
 
 Copyright (c) 2005-2026 [Martin Kaltenbrunner](mailto:martin@tuio.org).
-This software is part of [reacTIVision](http://reactivision.sourceforge.net/), an open source fiducial tracking and multi-touch framework based on computer vision. For further information on the TUIO protocol and framework, please visit [TUIO.org](http://www.tuio.org/)
+This software is part of [reacTIVision](http://reactivision.sourceforge.net/), an open source fiducial tracking and multi-touch framework based on computer vision. For further information on the TUIO protocol and framework, please visit [TUIO.org](https://www.tuio.org/)
 
 ## Releases and Source Repository
 
-You can download the release packages of this library from the [reacTIVision](http://reactivision.sourceforge.net/#files) software page, and retrieve its latest source code from the [GitHub](https://www.github.com/mkalten/TUIO11_Processing) repository.
+You can download the release packages of this library from [GitHub Releases](https://github.com/mkalten/TUIO11_Processing/releases), and retrieve its latest source code from the [GitHub](https://www.github.com/mkalten/TUIO11_Processing) repository.
 
 ## Demo Applications:
 
@@ -15,9 +15,15 @@ Keep in mind to make your graphics scalable for the varying screen and window re
 
 ## Installation:
 
-Move the uncompressed **TUIO** folder to the **libraries** directory of your Processing sketchbook. In order to use this library, you will need to provide the according import statement within the header of your Processing sketch:
+After the library has been accepted as a Processing contribution, it can be installed directly from the Contribution Manager via **Sketch → Import Library → Add Library...** by searching for **TUIO Client**.
+
+For manual or direct installation, download **TUIO.zip** or **TUIO.pdex** from [GitHub Releases](https://github.com/mkalten/TUIO11_Processing/releases). Processing 4.2 and later can install the `.pdex` file directly. Otherwise, unzip **TUIO.zip** and move the uncompressed **TUIO** folder to the **libraries** directory of your Processing sketchbook. In order to use this library, you will need to provide the according import statement within the header of your Processing sketch:
 
 `import TUIO.*;`
+
+## Compatibility:
+
+This library is pure Java and has no native dependencies. It targets Java 8 and is intended for Processing 3.0 or later, including Processing 4. The release packaging and both example sketches were compile-tested with Processing 4.5.8 on macOS. Receiving messages requires UDP network access to the configured TUIO port, which is 3333 by default.
 
 ## Application Programming Interface:
 
@@ -46,7 +52,7 @@ Therefore your sketch needs to implement the following methods in order to be ab
 
 Each **TuioObject**, **TuioCursor** or **TuioBlob** is identified with a unique **SessionID**, which it maintains over its lifetime. Additionally each TuioObject carries a **SymbolID** that corresponds to its attached fiducial marker number. The **CursorID** of the TuioCursor is always a number in the range of all currently detected cursors. You can retrieve these ID numbers with the according **getSessionID()**, **getSymbolID()** or **getCursorID()** methods.
 
-The TuioObject, TuioCursor and TuioBlob references are updated automatically by the TuioProcessing client and are always referencing the same instance over the object's or cursor's lifetime. All the TuioObject, TuioCursor and TuioBlob attributes are encapsulated, and can be accessed with methods such as **getX()**, **getY()** and **getAngle()**. There exist further methods for the retrieval of speed and acceleration values, please see the provided example sketches for a complete list. TuioObject, TuioCursor and TuioBlob also have some additional convenience methods for the calculation of distances and angles between objects. The **getPath()** method returns an ArrayList of TuioPoint representing the movement path of the object. Please refer to the [documentation](http://www.tuio.org/?java) of the TUIO Java reference implementations for further details on all the available methods.
+The TuioObject, TuioCursor and TuioBlob references are updated automatically by the TuioProcessing client and are always referencing the same instance over the object's or cursor's lifetime. All the TuioObject, TuioCursor and TuioBlob attributes are encapsulated, and can be accessed with methods such as **getX()**, **getY()** and **getAngle()**. There exist further methods for the retrieval of speed and acceleration values, please see the provided example sketches for a complete list. TuioObject, TuioCursor and TuioBlob also have some additional convenience methods for the calculation of distances and angles between objects. The **getPath()** method returns an ArrayList of TuioPoint representing the movement path of the object. Please refer to the [documentation](https://www.tuio.org/?java) of the TUIO Java reference implementations for further details on all the available methods.
 
 Alternatively, the TuioProcessing class contains some methods for the polling of the current object and cursor states. There are methods which return either a list or individual TuioObject, TuioCursor and TuioBlob objects.
 
@@ -65,7 +71,15 @@ The library is built with Maven and targets Java 8, so it remains compatible wit
 
 `mvn package`
 
-This compiles the **TuioProcessing** wrapper class and builds **library/TUIO.jar**, which is packaged together with the bundled **library/libTUIO.jar** reference implementation.
+This compiles the **TuioProcessing** wrapper class and builds **library/TUIO.jar**, which is packaged together with the bundled **library/libTUIO.jar** reference implementation. The build also creates the Processing release artifacts in the **target** directory:
+
+*   **TUIO.zip** installable library archive
+*   **TUIO.txt** contribution metadata copied from **library.properties**
+*   **TUIO.pdex** direct-install archive for Processing 4.2 and later
+
+## Releasing:
+
+The integer **version** in **library.properties** must be incremented for every published update, while **prettyVersion** and the Maven version in **pom.xml** must match the intended semantic version. After verifying the artifacts with `mvn clean package`, create and push a tag named `vX.Y.Z` (for example `v1.1.6`). The GitHub release workflow checks that the tag, Maven version and **prettyVersion** agree, rebuilds the artifacts, verifies their layout and attaches **TUIO.txt**, **TUIO.zip** and **TUIO.pdex** to the GitHub release.
 
 ## License:
 

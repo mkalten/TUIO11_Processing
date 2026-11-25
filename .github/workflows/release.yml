@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Check release version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          tag = os.environ["RELEASE_TAG"]
+          expected = tag[1:] if tag.startswith("v") else tag
+
+          root = ET.parse("pom.xml").getroot()
+          ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+          pom_version = root.find("m:version", ns).text.strip()
+
+          props = {}
+          with open("library.properties", encoding="utf-8") as f:
+              for raw in f:
+                  line = raw.split("#", 1)[0].strip()
+                  if "=" not in line:
+                      continue
+                  key, value = line.split("=", 1)
+                  props[key.strip()] = value.strip()
+          pretty = props.get("prettyVersion", "")
+
+          if pom_version != expected or pretty != expected:
+              print(
+                  f"Tag {tag} requires pom.xml version and library.properties "
+                  f"prettyVersion to be {expected}; got {pom_version} and {pretty}."
+              )
+              sys.exit(1)
+          PY
+
+      - name: Build release artifacts
+        run: mvn -B package
+
+      - name: Verify release artifacts
+        run: |
+          set -e
+          test -f target/TUIO.txt
+          test -f target/TUIO.zip
+          test -f target/TUIO.pdex
+          cmp -s library.properties target/TUIO.txt
+          cmp -s target/TUIO.zip target/TUIO.pdex
+
+          for path in \
+            TUIO/library.properties \
+            TUIO/LICENSE.txt \
+            TUIO/library/TUIO.jar \
+            TUIO/library/libTUIO.jar \
+            TUIO/reference/index.html \
+            TUIO/examples/TuioDemo/TuioDemo.pde \
+            TUIO/examples/TuioDump/TuioDump.pde \
+            TUIO/src/TUIO/TuioProcessing.java
+          do
+            zipinfo -1 target/TUIO.zip | grep -Fx "$path" >/dev/null || {
+              echo "Missing $path in TUIO.zip"
+              exit 1
+            }
+          done
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: true
+          files: |
+            target/TUIO.txt
+            target/TUIO.zip
+            target/TUIO.pdex
